@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nexum
+      POSTGRES_PASSWORD: nexum
+      POSTGRES_DB: nexum
+    ports: ["5432:5432"]
+    volumes: ["nexum-db:/var/lib/postgresql/data"]
+volumes:
+  nexum-db:
