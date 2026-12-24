@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchProvider } from "@/providers";
+import { matchProvider, providersIn } from "@/providers";
 import { normalizeGenres, normalizeOffers, normalizeTitle, toMaturity, type TmdbDetails } from "@/server/catalog/tmdb/normalize";
 
 const entry = (provider_name: string) => ({ provider_id: 0, provider_name });
@@ -8,9 +8,14 @@ describe("provider names from TMDB", () => {
   it.each([
     ["Netflix", "netflix"], ["Netflix Standard with Ads", "netflix"], ["Amazon Prime Video", "prime-video"], ["Amazon Video", "prime-video"],
     ["Disney Plus", "disney-plus"], ["HBO Max", "max"], ["Max", "max"], ["Apple TV+", "apple-tv"], ["Apple TV", "apple-tv"],
-    ["Paramount Plus Premium", "paramount-plus"], ["Peacock Premium Plus", "peacock"], ["YouTube", "youtube"], ["Tubi TV", "tubi"],
+    ["Paramount Plus Premium", "paramount-plus"], ["Peacock Premium Plus", "peacock"], ["YouTube", "youtube"], ["Tubi TV", "tubi"], ["Crave", "crave"],
   ])("%s is %s", (name, id) => expect(matchProvider(name)?.id).toBe(id));
-  it.each(["HBO Max Amazon Channel", "Paramount+ Roku Premium Channel", "YouTube Premium", "Cinemax", "Unknown"])("does not claim %s", (name) => expect(matchProvider(name)).toBeUndefined());
+  it.each(["HBO Max Amazon Channel", "Paramount+ Roku Premium Channel", "YouTube Premium", "Cinemax", "Crave Amazon Channel", "Unknown"])("does not claim %s", (name) => expect(matchProvider(name)).toBeUndefined());
+});
+
+it("offers Crave only in Canada", () => {
+  const has = (region: string) => providersIn(region).some((p) => p.id === "crave");
+  expect([has("CA"), has("US")]).toEqual([true, false]);
 });
 
 describe("normalizeOffers", () => {
