@@ -7,7 +7,7 @@ import { ResultRow } from "@/components/result-row";
 import { SearchBox } from "@/components/search-box";
 import { accessFor } from "@/lib/access";
 import { isUpcoming, toCard } from "@/lib/card";
-import { matchesFilters, parseFilters } from "@/lib/filters";
+import { matchesFilters, one, parseFilters, type Params } from "@/lib/filters";
 import { GENRES } from "@/lib/genres";
 import type { Title } from "@/lib/types";
 import { getList, search } from "@/server/catalog";
@@ -16,9 +16,9 @@ import { requireViewer } from "@/server/viewer";
 export const metadata: Metadata = { title: "Search" };
 const pill = "inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium text-muted transition hover:bg-white/8 hover:text-text";
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [viewer, params] = await Promise.all([requireViewer(), searchParams]);
-  const q = (params.q ?? "").trim().slice(0, 100);
+  const q = (one(params.q) ?? "").trim().slice(0, 100);
   return (
     <div className="pt-24">
       <div className="gutter"><h1 className="sr-only">Search</h1><SearchBox /></div>
@@ -35,7 +35,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
 }
 
-async function Results({ q, params, viewer }: { q: string; params: Record<string, string | undefined>; viewer: Awaited<ReturnType<typeof requireViewer>> }) {
+async function Results({ q, params, viewer }: { q: string; params: Params; viewer: Awaited<ReturnType<typeof requireViewer>> }) {
   const { titles, people, collections } = await search(q, viewer.audience);
   const { services } = viewer.audience;
   const filters = parseFilters(params);

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { setInWatchlist, setRating, setWatched } from "@/actions";
@@ -35,6 +36,8 @@ const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] 
 export function ViewerProvider({ marks: initial, services, isKids, children }: {
   marks: Marks; services: string[]; isKids: boolean; children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [marks, setMarks] = useState(initial);
   // Adopt fresh marks when the server sends them after a mutation elsewhere.
   const [seen, setSeen] = useState(initial);
@@ -63,12 +66,19 @@ export function ViewerProvider({ marks: initial, services, isKids, children }: {
     async toggleSaved({ id, name }) {
       const on = !marks.watchlist.includes(id);
       const set = (v: boolean) => (m: Marks) => ({ ...m, watchlist: toggle(m.watchlist, id, v) });
-      if (await apply(set(on), set(!on), () => setInWatchlist({ titleId: id, on }))) toast(on ? `${name} added to your watchlist` : `${name} removed from your watchlist`);
+      if (await apply(set(on), set(!on), () => setInWatchlist({ titleId: id, on }))) {
+        toast(on ? `${name} added to your watchlist` : `${name} removed from your watchlist`);
+        // Elsewhere the page keeps its order, so nothing moves under the pointer.
+        if (pathname === "/watchlist") router.refresh();
+      }
     },
     async toggleWatched({ id, name }) {
       const on = !marks.watched.includes(id);
       const set = (v: boolean) => (m: Marks) => ({ ...m, watched: toggle(m.watched, id, v) });
-      if (await apply(set(on), set(!on), () => setWatched({ titleId: id, on }))) toast(on ? `${name} marked as watched` : `${name} marked as not watched`);
+      if (await apply(set(on), set(!on), () => setWatched({ titleId: id, on }))) {
+        toast(on ? `${name} marked as watched` : `${name} marked as not watched`);
+        router.refresh();
+      }
     },
     rate(id, rating) {
       const before = marks.ratings[id];
@@ -80,7 +90,7 @@ export function ViewerProvider({ marks: initial, services, isKids, children }: {
       };
       void apply(set(rating), set(before), () => setRating({ titleId: id, rating }));
     },
-  }), [marks, services, isKids, apply]);
+  }), [marks, services, isKids, apply, pathname, router]);
 
   return <Context value={value}>{children}</Context>;
 }

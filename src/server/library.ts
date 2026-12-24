@@ -1,6 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, exists, gte, inArray, max, or, sql } from "drizzle-orm";
 import { cache } from "react";
+import { nextEpisode, resumePoint } from "@/lib/resume";
 import type { Progress, Title } from "@/lib/types";
 import { uniqueBy } from "@/lib/utils";
 import { ensureSaved, getTitles } from "./catalog";
@@ -75,13 +76,6 @@ export async function addToList(listId: string, title: Title, viewer: Viewer) {
 /* ---------- Progress and history ---------- */
 
 const FINISHED = 0.92;
-const nextEpisode = (title: Title, season: number, episode: number) => {
-  const current = title.seasons.find((s) => s.number === season);
-  if (current && episode < current.episodeCount) return { season, episode: episode + 1 };
-  const following = title.seasons.find((s) => s.number > season);
-  return following ? { season: following.number, episode: 1 } : null;
-};
-
 export interface ProgressInput {
   season: number;
   episode: number;
@@ -144,13 +138,14 @@ export const getTitleProgress = async (profileId: string, titleId: string) =>
     .where(and(eq(progress.profileId, profileId), eq(progress.titleId, titleId)))
     .orderBy(desc(progress.updatedAt))).map(toProgress);
 
-/** Where to pick a title up: the unfinished sitting, or the episode after the last finished one. */
-export function resumePoint(title: Title, latest: Progress | undefined) {
-  if (!latest) return title.kind === "tv" && title.seasons[0] ? { season: title.seasons[0].number, episode: 1, positionSec: 0, durationSec: 0 } : { season: 0, episode: 0, positionSec: 0, durationSec: 0 };
-  if (!latest.completed) return latest;
-  const next = title.kind === "tv" ? nextEpisode(title, latest.season, latest.episode) : null;
-  return next ? { ...next, positionSec: 0, durationSec: 0 } : null;
+export async function getResumePoint(profileId: string, title: Title, rows: Progress[]) {
+  const [state] = await db.select({ watchedAt: titleStates.watchedAt }).from(titleStates)
+    .where(and(eq(titleStates.profileId, profileId), eq(titleStates.titleId, title.id)));
+  return resumePoint(title, rows[0], finished(rows), state?.watchedAt ?? null);
 }
+
+const finished = (rows: { season: number; episode: number; completed: boolean }[]) =>
+  new Set(rows.filter((r) => r.completed).map((r) => `${r.season}:${r.episode}`));
 
 export interface ContinueItem {
   title: Title;
@@ -168,10 +163,18 @@ export const getContinueWatching = cache(async (viewer: Viewer): Promise<Continu
     .where(eq(progress.profileId, viewer.profile.id))
     .orderBy(progress.titleId, desc(progress.updatedAt));
   const latest = rows.map(toProgress).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 60);
-  const titles = await getTitles(latest.map((p) => p.titleId), viewer.audience);
+  if (!latest.length) return [];
+  const ids = latest.map((p) => p.titleId);
+  const [titles, episodes, states] = await Promise.all([
+    getTitles(ids, viewer.audience),
+    db.select({ titleId: progress.titleId, season: progress.season, episode: progress.episode, completed: progress.completed }).from(progress)
+      .where(and(eq(progress.profileId, viewer.profile.id), eq(progress.completed, true), inArray(progress.titleId, ids))),
+    db.select({ titleId: titleStates.titleId, watchedAt: titleStates.watchedAt }).from(titleStates)
+      .where(and(eq(titleStates.profileId, viewer.profile.id), inArray(titleStates.titleId, ids))),
+  ]);
   return titles.flatMap((title) => {
     const last = latest.find((p) => p.titleId === title.id)!;
-    const point = resumePoint(title, last);
+    const point = resumePoint(title, last, finished(episodes.filter((e) => e.titleId === title.id)), states.find((s) => s.titleId === title.id)?.watchedAt ?? null);
     return point
       ? [{ title, season: point.season, episode: point.episode, positionSec: point.positionSec, durationSec: point.durationSec, providerId: last.providerId, source: last.source, updatedAt: last.updatedAt }]
       : [];

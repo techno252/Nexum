@@ -36,7 +36,7 @@ export default async function CalendarPage() {
   return (
     <>
       <PageHeader title="Coming and going">New releases on the way, and titles about to leave a service.</PageHeader>
-      <div className="gutter grid gap-x-16 gap-y-14 lg:grid-cols-2">
+      <div className="gutter grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-2">
         <section>
           <h2 className="display text-[22px]">Coming up</h2>
           {arriving.length ? <ul className="mt-3">{arriving.map((t) => <Row key={t.id} title={t} date={t.releaseDate!} detail={`${t.kind === "tv" ? "Series" : "Movie"} · ${t.genres.slice(0, 2).join(", ")}`} />)}</ul>

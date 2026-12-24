@@ -11,7 +11,7 @@ import { requireViewer } from "@/server/viewer";
 export const metadata: Metadata = { title: "Settings" };
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="grid gap-x-12 gap-y-5 border-t py-9 lg:grid-cols-[14rem_minmax(0,1fr)]"><h2 className="display text-lg">{title}</h2><div>{children}</div></section>
+  <section className="grid grid-cols-1 gap-x-12 gap-y-5 border-t py-9 lg:grid-cols-[14rem_minmax(0,1fr)]"><h2 className="display text-lg">{title}</h2><div>{children}</div></section>
 );
 
 export default async function SettingsPage() {

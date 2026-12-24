@@ -16,7 +16,7 @@ import { toCard } from "@/lib/card";
 import { LANGUAGES } from "@/lib/genres";
 import type { Title } from "@/lib/types";
 import { getEpisodes, getSimilar, getTitle } from "@/server/catalog";
-import { getTitleProgress, resumePoint } from "@/server/library";
+import { getResumePoint, getTitleProgress } from "@/server/library";
 import { requireViewer, type Viewer } from "@/server/viewer";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ season?: string }> };
@@ -36,7 +36,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
   if (!title) notFound();
   const progress = await getTitleProgress(viewer.profile.id, id);
   const card = toCard(title);
-  const point = resumePoint(title, progress[0]);
+  const point = await getResumePoint(viewer.profile.id, title, progress);
   const seasonNumber = title.seasons.find((s) => s.number === Number(season))?.number ?? (point?.season || title.seasons[0]?.number);
   const facts: [string, React.ReactNode][] = [
     [title.kind === "tv" ? "Created by" : "Directed by", title.makers.length ? people(title.makers) : null],
