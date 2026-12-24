@@ -13,5 +13,7 @@ export default defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn", { varsIgnorePattern: "^_", argsIgnorePattern: "^_" }],
     },
   },
+  // Electron loads its entry files as CommonJS.
+  { files: ["desktop/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
   globalIgnores([".next/**", "next-env.d.ts", "drizzle/**"]),
 ]);

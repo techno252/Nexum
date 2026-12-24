@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Nexum</title>
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-content: center; justify-items: center; background: #09090a; color: #f4f2ee; font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+  svg { width: 72px; }
+  circle { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { circle { animation: none; } }
+  main { max-width: 34rem; padding: 0 2rem; }
+  h1 { font-size: 1.3rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow: auto; padding: 1rem; border-radius: 12px; background: #151517; color: #b9b5ae; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<svg id="logo" viewBox="0 0 32 32" role="img" aria-label="Nexum is starting"><path d="M8 24V8l16 16V8" fill="none" stroke="#f4f2ee" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="8" r="3.4" fill="#ffc46b"/></svg>
+<main id="problem" hidden><h1>Nexum couldn't start</h1><p>Close this window and open Nexum again. If it keeps happening, these details explain why:</p><pre></pre></main>
+<script>
+  const problem = new URLSearchParams(location.search).get("problem");
+  if (problem) {
+    document.getElementById("logo").remove();
+    document.getElementById("problem").hidden = false;
+    document.querySelector("pre").textContent = problem;
+  }
+</script>
+</body>
+</html>

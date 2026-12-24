@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { markNotificationsRead, setOnlyMine } from "@/actions";
 import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { ConnectLibrary } from "./connect-library";
 import { Logo } from "./nav";
 import { Switch } from "./ui/field";
 
@@ -66,7 +67,8 @@ const SampleNotice = () => (
       <Popover.Content align="start" sideOffset={10} className={cn(panel, "w-80 p-5 text-sm text-muted")}>
         <p className="mb-2 font-semibold text-text">These titles are fictional</p>
         Nexum isn&apos;t connected to a metadata service yet, so most of this library, and where it streams, is made up for testing.
-        The exceptions are the films under &ldquo;Plays right here&rdquo;: they are real and play in Nexum. Add a TMDB token to load the real catalogue.
+        The exceptions are the films under &ldquo;Plays right here&rdquo;: they are real and play in Nexum.
+        <ConnectLibrary className="mt-4" />
       </Popover.Content>
     </Popover.Portal>
   </Popover.Root>
