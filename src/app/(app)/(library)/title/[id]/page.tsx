@@ -43,7 +43,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
     ["Genres", title.genres.map((g, i) => <span key={g}>{i > 0 && ", "}<Link href={`/discover?genre=${encodeURIComponent(g)}`} className="hover:underline">{g}</Link></span>)],
     ["Language", LANGUAGES[title.language] ?? title.language.toUpperCase()],
     ["Collection", title.collection && <Link href={`/collection/${title.collection.id}`} className="hover:underline">{title.collection.name}</Link>],
-    ["Rating", title.rating && `${title.rating.toFixed(1)} out of 10 (${title.source === "tmdb" ? `TMDB, ${title.votes.toLocaleString("en-US")} votes` : "sample score"})`],
+    ["Rating", title.rating && `${title.rating.toFixed(1)} out of 10 (TMDB, ${title.votes.toLocaleString("en-US")} votes)`],
   ];
 
   return (

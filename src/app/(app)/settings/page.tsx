@@ -5,7 +5,7 @@ import { ConnectLibrary } from "@/components/connect-library";
 import { ClearHistory, PasswordForm, ProfileDialog } from "@/components/settings-forms";
 import { Avatar } from "@/components/top-bar";
 import { LANGUAGES, MATURITY_LABELS, REGIONS, type GENRES } from "@/lib/genres";
-import { catalogMode } from "@/server/catalog";
+import { catalogConnected } from "@/server/catalog";
 import { db, schema } from "@/server/db";
 import { LOCAL_EMAIL } from "@/server/desktop-sign-in";
 import { requireViewer } from "@/server/viewer";
@@ -23,7 +23,7 @@ export default async function SettingsPage() {
     db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id)).orderBy(schema.profiles.createdAt),
     db.select({ id: schema.account.id }).from(schema.account).where(and(eq(schema.account.userId, user.id), eq(schema.account.providerId, "credential"))),
   ]);
-  const live = catalogMode() === "tmdb";
+  const live = catalogConnected();
   return (
     <>
       <PageHeader title="Settings" />
@@ -54,8 +54,8 @@ export default async function SettingsPage() {
         <Section title="Where the data comes from">
           <div className="max-w-xl space-y-3 text-muted">
             {live ? <><p>Titles, artwork and ratings come from TMDB. Streaming availability comes from JustWatch, through TMDB, and refreshes daily.</p><p className="text-sm">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></>
-              : <><p>Nexum is using its sample library. Those titles, ratings and services are fictional.</p><ConnectLibrary /></>}
-            <p>The Blender open movies are real films, released under Creative Commons licenses and played from YouTube.</p>
+              : <><p>Nexum gets its movies and shows from TMDB, and isn&apos;t connected to it yet.</p><ConnectLibrary /></>}
+            {live && <p>The Blender open movies are real films, released under Creative Commons licenses and played from YouTube.</p>}
           </div>
         </Section>
       </div>

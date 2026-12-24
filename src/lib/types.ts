@@ -4,8 +4,8 @@
  */
 export type TitleKind = "movie" | "tv";
 
-/** `tmdb`: live metadata. `open`: real, openly licensed films. `sample`: fictional demo data. */
-export type TitleSource = "tmdb" | "open" | "sample";
+/** `tmdb`: live metadata. `open`: real, openly licensed films. */
+export type TitleSource = "tmdb" | "open";
 
 export type OfferType = "subscription" | "free" | "ads" | "rent" | "buy";
 

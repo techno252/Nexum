@@ -2,7 +2,7 @@ import type { Artwork } from "@/lib/types";
 import { hash, seeded } from "@/lib/utils";
 
 /**
- * Procedural key art for titles that have no studio artwork (sample and open films).
+ * Procedural key art for titles that have no studio artwork (the open films).
  * Each look is "scene/palette/lettering"; the same id always draws the same picture.
  */
 type Palette = [top: string, mid: string, glow: string, far: string, near: string, light: string];

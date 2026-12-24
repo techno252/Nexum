@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ConnectLibrary } from "@/components/connect-library";
 import { FilterBar } from "@/components/filter-bar";
 import { EmptyState } from "@/components/nav";
 import { TitleRail } from "@/components/rail";
@@ -11,7 +10,7 @@ import { isUpcoming, toCard } from "@/lib/card";
 import { matchesFilters, one, parseFilters, type Params } from "@/lib/filters";
 import { GENRES } from "@/lib/genres";
 import type { Title } from "@/lib/types";
-import { catalogMode, getList, search } from "@/server/catalog";
+import { getList, search } from "@/server/catalog";
 import { requireViewer } from "@/server/viewer";
 
 export const metadata: Metadata = { title: "Search" };
@@ -60,11 +59,7 @@ async function Results({ q, params, viewer }: { q: string; params: Params; viewe
       )}
       {group("You can watch these now", mine)}
       {group(mine.length ? "Everywhere else" : "Not on your services", elsewhere)}
-      {!hits.length && !titles.length && catalogMode() === "sample" ? (
-        <EmptyState title={`"${q}" isn't in the sample library`} action={<ConnectLibrary />}>
-          Nexum isn&apos;t connected to real movies and shows yet, so search only covers made-up titles. To see it work, try <Link href="/search?q=Vanta" className="text-text underline underline-offset-4">Vanta</Link> or <Link href="/search?q=mystery" className="text-text underline underline-offset-4">mystery</Link>.
-        </EmptyState>
-      ) : !hits.length && (
+      {!hits.length && (
         <EmptyState title={`Nothing found for "${q}"`}>
           {titles.length ? "Your filters are hiding every result. Clear them to see more." : viewer.audience.onlyMine ? "Only titles on your services are being searched. Turn off “Only my services” to search everything." : "Check the spelling, or try an actor, a director or a genre."}
         </EmptyState>

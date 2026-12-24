@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Check, Info, LogOut, Settings, UserRound } from "lucide-react";
+import { Bell, Check, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Popover } from "radix-ui";
@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { markNotificationsRead, setOnlyMine } from "@/actions";
 import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-import { ConnectLibrary } from "./connect-library";
 import { Logo } from "./nav";
 import { Switch } from "./ui/field";
 
@@ -23,14 +22,13 @@ export const Avatar = ({ name, color, className }: { name: string; color: string
 const panel = "glass z-50 animate-pop rounded-2xl border shadow-2xl";
 const chrome = "glass grid size-10 shrink-0 place-items-center rounded-full border text-text transition hover:bg-white/14";
 
-export function TopBar({ profile, onlyMine, sample }: { profile: { name: string; color: string }; onlyMine: boolean; sample: boolean }) {
+export function TopBar({ profile, onlyMine }: { profile: { name: string; color: string }; onlyMine: boolean }) {
   const [pending, start] = useTransition();
   const [shown, setShown] = useState<boolean | null>(null);
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 md:left-[76px] xl:left-[232px]">
       <div className="gutter flex h-20 items-center gap-1.5 sm:gap-3 *:pointer-events-auto">
         <Link href="/" aria-label="Nexum home" className="md:hidden"><Logo compact /></Link>
-        {sample && <SampleNotice />}
         <label className="glass ml-auto flex h-10 items-center gap-3 rounded-full border pr-2 pl-3 text-sm font-medium sm:pl-4">
           <span aria-hidden><span className="max-sm:hidden">Only my services</span><span className="sm:hidden">Mine</span></span>
           <Switch lit aria-label="Only my services" checked={pending && shown !== null ? shown : onlyMine}
@@ -56,22 +54,6 @@ export function TopBar({ profile, onlyMine, sample }: { profile: { name: string;
 const menuItem = "flex h-10 w-full items-center gap-3 rounded-lg px-3 transition hover:bg-white/10 [&_svg]:size-[18px] [&_svg]:text-muted";
 const MenuLink = ({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) => (
   <Popover.Close asChild><Link href={href} className={menuItem}>{icon}{children}</Link></Popover.Close>
-);
-
-const SampleNotice = () => (
-  <Popover.Root>
-    <Popover.Trigger aria-label="About this sample library" className="glass flex h-10 items-center gap-2 rounded-full border px-3 text-sm font-medium text-muted hover:text-text sm:px-4">
-      <Info className="size-4" /><span className="sm:hidden">Sample</span><span className="max-sm:hidden">Sample library</span>
-    </Popover.Trigger>
-    <Popover.Portal>
-      <Popover.Content align="start" sideOffset={10} className={cn(panel, "w-80 p-5 text-sm text-muted")}>
-        <p className="mb-2 font-semibold text-text">These titles are fictional</p>
-        Nexum isn&apos;t connected to a metadata service yet, so most of this library, and where it streams, is made up for testing.
-        The exceptions are the films under &ldquo;Plays right here&rdquo;: they are real and play in Nexum.
-        <ConnectLibrary className="mt-4" />
-      </Popover.Content>
-    </Popover.Portal>
-  </Popover.Root>
 );
 
 interface Note { id: string; body: string; href: string; readAt: string | null; createdAt: string }
