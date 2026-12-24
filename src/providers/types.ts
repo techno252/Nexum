@@ -30,6 +30,8 @@ export interface ProviderAdapter {
   /** False for services that are free to use and need no plan. */
   paid: boolean;
   regions: "global" | string[];
+  /** Countries a global service is not sold in under its own name. */
+  notIn: string[];
   capabilities: Record<Capability, Support>;
   /** Recognises this service in a metadata partner's provider list. */
   matches: RegExp;
@@ -38,8 +40,8 @@ export interface ProviderAdapter {
   embed?(title: Pick<Title, "youtubeId">): { kind: "youtube"; videoId: string } | null;
 }
 
-type Spec = Omit<ProviderAdapter, "capabilities" | "deepLink" | "ink" | "paid" | "regions"> &
-  Partial<Pick<ProviderAdapter, "ink" | "paid" | "regions" | "deepLink">> & {
+type Spec = Omit<ProviderAdapter, "capabilities" | "deepLink" | "ink" | "paid" | "regions" | "notIn"> &
+  Partial<Pick<ProviderAdapter, "ink" | "paid" | "regions" | "notIn" | "deepLink">> & {
     capabilities?: Partial<Record<Capability, Support>>;
     /** Official web address, used when the service has no linkable search. */
     home: string;
@@ -56,6 +58,7 @@ export function defineProvider({ home, searchUrl, capabilities, ...spec }: Spec)
     ink: "#fff",
     paid: true,
     regions: "global",
+    notIn: [],
     deepLink: (title) =>
       searchUrl
         ? { url: searchUrl(encodeURIComponent(title.name)), lands: "search" }

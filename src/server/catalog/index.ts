@@ -5,7 +5,6 @@ import type { SearchResults, Title } from "@/lib/types";
 import { uniqueBy } from "@/lib/utils";
 import { db, schema } from "../db";
 import { openSource } from "./open";
-import { sampleSource } from "./sample";
 import type { CatalogSource, ListName } from "./source";
 import { tmdbSource } from "./tmdb";
 import { tmdbEnabled } from "./tmdb/client";
@@ -19,11 +18,11 @@ export interface Audience {
   onlyMine: boolean;
 }
 
-const ALL: CatalogSource[] = [tmdbSource, sampleSource, openSource];
-const primary = () => (tmdbEnabled() ? tmdbSource : sampleSource);
+/** Without a TMDB token there are no sources at all, so no title can appear, not even a cached one. */
+export const catalogConnected = tmdbEnabled;
+const sources = (): CatalogSource[] => (catalogConnected() ? [tmdbSource, openSource] : []);
 
-export const catalogMode = () => primary().id as "tmdb" | "sample";
-export const catalogFeatures = () => primary().features;
+export const catalogFeatures = () => tmdbSource.features;
 
 const everything: Filters = { genres: [], providers: [], access: "included", sort: "popular" };
 
@@ -53,7 +52,7 @@ export function mergeDuplicates(titles: Title[]) {
 
 /** Returns titles in the order asked for, regardless of which source each belongs to. */
 export async function getTitles(ids: string[], who: Audience): Promise<Title[]> {
-  const found = await Promise.all(ALL.map((s) => {
+  const found = await Promise.all(sources().map((s) => {
     const own = ids.filter((id) => s.owns(id));
     return own.length ? s.getMany(own, who.region) : [];
   }));
@@ -63,7 +62,7 @@ export async function getTitles(ids: string[], who: Audience): Promise<Title[]> 
 
 export const getTitle = async (id: string, who: Audience) => (await getTitles([id], who))[0] ?? null;
 
-const ownerOf = (title: Title) => ALL.find((s) => s.owns(title.id))!;
+const ownerOf = (title: Title) => sources().find((s) => s.owns(title.id))!;
 
 export const getEpisodes = (title: Title, season: number) => ownerOf(title).getEpisodes(title, season);
 
@@ -71,19 +70,21 @@ export const getSimilar = async (title: Title, who: Audience) =>
   scoped(allowed(await ownerOf(title).similar(title, who.region), who), who);
 
 export const getList = async (name: ListName, who: Audience) =>
-  scoped(allowed(await primary().list(name, who.region), who), who);
+  catalogConnected() ? scoped(allowed(await tmdbSource.list(name, who.region), who), who) : [];
 
-export const getOpenFilms = async (who: Audience) => allowed(await openSource.list("trending", who.region), who);
+export const getOpenFilms = async (who: Audience) =>
+  catalogConnected() ? allowed(await openSource.list("trending", who.region), who) : [];
 
 export async function getCollection(id: string, who: Audience) {
-  const found = await ALL.find((s) => s.owns(id))?.collection(id, who.region);
+  const found = await sources().find((s) => s.owns(id))?.collection(id, who.region);
   return found ? { ...found, titles: allowed(found.titles, who) } : null;
 }
 
 export async function discover(filters: Filters, who: Audience, page = 1) {
+  if (!catalogConnected()) return { titles: [], hasMore: false };
   const f: Filters = who.onlyMine && filters.access === "any" ? { ...filters, access: "included" } : filters;
   const [main, open] = await Promise.all([
-    primary().discover(f, who.services, who.region, page),
+    tmdbSource.discover(f, who.services, who.region, page),
     page === 1 ? openSource.discover(f, who.services, who.region, 1) : { titles: [] },
   ]);
   const titles = mergeDuplicates([...main.titles, ...open.titles]);
@@ -92,8 +93,8 @@ export async function discover(filters: Filters, who: Audience, page = 1) {
 
 export async function search(query: string, who: Audience): Promise<SearchResults> {
   const q = query.trim();
-  if (!q) return { titles: [], people: [], collections: [] };
-  const [main, open] = await Promise.all([primary().search(q, who.region), openSource.search(q, who.region)]);
+  if (!q || !catalogConnected()) return { titles: [], people: [], collections: [] };
+  const [main, open] = await Promise.all([tmdbSource.search(q, who.region), openSource.search(q, who.region)]);
   return {
     titles: scoped(allowed(mergeDuplicates([...main.titles, ...open.titles]), who), who),
     people: uniqueBy([...main.people, ...open.people], (p) => p.name),

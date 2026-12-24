@@ -26,7 +26,7 @@ export const providerName = (id: string) => byId.get(id)?.name ?? id;
 export const isProviderId = (id: string) => byId.has(id);
 
 export const providersIn = (region: string) =>
-  PROVIDERS.filter((p) => p.regions === "global" || p.regions.includes(region));
+  PROVIDERS.filter((p) => (p.regions === "global" || p.regions.includes(region)) && !p.notIn.includes(region));
 
 /**
  * Finds the adapter for a partner's provider name. Channel resellers ("Max Amazon Channel")

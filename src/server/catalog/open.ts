@@ -1,10 +1,11 @@
+import { matchesFilters, sortTitles } from "@/lib/filters";
 import type { Maturity, Title } from "@/lib/types";
 import { artwork } from "../art";
-import { memorySource, slug } from "./sample";
+import type { CatalogSource } from "./source";
 
 /**
  * Real films released under Creative Commons licences by the Blender Foundation and published
- * on its official YouTube channel. They give Nexum genuine in-app playback, with or without TMDB.
+ * on its official YouTube channel. They give Nexum genuine in-app playback.
  */
 type Row = [name: string, date: string, minutes: number, genres: string, youtubeId: string, by: string, age: Maturity, look: string, tags: string, synopsis: string];
 
@@ -18,8 +19,10 @@ const ROWS: Row[] = [
   ["Sprite Fright", "2021-10-29", 10, "Animation,Comedy,Horror", "_cMxraX_5RE", "Matthew Luhn", 2, "forest/crimson/wide", "sprites,teenagers,1980s", "A group of rowdy teenagers trek into an isolated forest and meet peaceful mushroom creatures who turn out to be an unexpected force of nature."],
 ];
 
+const COLLECTION = { id: "open-blender-open-movies", name: "Blender Open Movies" };
+
 const TITLES: Title[] = ROWS.map(([name, date, minutes, genres, youtubeId, by, maturity, look, tags, synopsis]) => {
-  const id = `open-${slug(name)}`;
+  const id = `open-${name.toLowerCase().replaceAll(" ", "-")}`;
   return {
     id,
     source: "open",
@@ -38,7 +41,7 @@ const TITLES: Title[] = ROWS.map(([name, date, minutes, genres, youtubeId, by, m
     language: "en",
     cast: [],
     makers: [by],
-    collection: { id: "open-blender-open-movies", name: "Blender Open Movies" },
+    collection: COLLECTION,
     keywords: tags.split(","),
     trailer: null,
     youtubeId,
@@ -48,4 +51,41 @@ const TITLES: Title[] = ROWS.map(([name, date, minutes, genres, youtubeId, by, m
   };
 });
 
-export const openSource = memorySource("open", () => TITLES);
+/** How well a title answers a search: by name first, then who made it, then what it is about. */
+function relevance(title: Title, query: string) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  if (has(title.name)) return title.name.toLowerCase().startsWith(query.toLowerCase()) ? 6 : 5;
+  if (has(COLLECTION.name)) return 4;
+  if (title.makers.some(has)) return 3;
+  if (title.genres.some(has)) return 2;
+  return has([...title.keywords, ...title.genres, title.synopsis].join(" ")) ? 1 : 0;
+}
+
+export const openSource: CatalogSource = {
+  id: "open",
+  features: { leavingDates: false, prices: false },
+  owns: (id) => id.startsWith("open-"),
+  getMany: async (ids) => TITLES.filter((t) => ids.includes(t.id)),
+  getEpisodes: async () => [],
+  list: async (name) => (name === "trending" ? sortTitles(TITLES, "popular") : []),
+  discover: async (filters, services, _region, page) => ({
+    titles: page === 1 ? sortTitles(TITLES.filter((t) => matchesFilters(t, filters, services)), filters.sort) : [],
+    hasMore: false,
+  }),
+  async search(query) {
+    const found = TITLES.map((t) => ({ t, score: relevance(t, query) })).filter((x) => x.score > 0);
+    const makers = TITLES.flatMap((t) => t.makers).filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+    return {
+      titles: found.sort((a, b) => b.score - a.score).map((x) => x.t),
+      people: makers.map((name) => ({ name, knownFor: "Director" })),
+      collections: found.some((x) => x.score === 4) ? [{ ...COLLECTION, count: TITLES.length }] : [],
+    };
+  },
+  similar: async (title) => {
+    const shared = (t: Title) => t.genres.filter((g) => title.genres.includes(g)).length;
+    return TITLES.filter((t) => t.id !== title.id && shared(t) > 0).sort((a, b) => shared(b) - shared(a));
+  },
+  collection: async (id) =>
+    id === COLLECTION.id ? { name: COLLECTION.name, titles: TITLES.toSorted((a, b) => a.releaseDate!.localeCompare(b.releaseDate!)) } : null,
+};

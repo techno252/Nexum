@@ -49,7 +49,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Throwaway secret for this run. No TMDB token, so the sample library is used.
+      # Throwaway secret for this run. No TMDB token, so no titles load.
       - name: Create .env
         run: sed "s#^BETTER_AUTH_SECRET=.*#BETTER_AUTH_SECRET=$(openssl rand -base64 32)#" .env.example > .env
       - name: Migrations match the schema

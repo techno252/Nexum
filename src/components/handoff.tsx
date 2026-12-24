@@ -35,14 +35,8 @@ export function Handoff({ title, providerId, season, episode, minutes, startPerc
   return (
     <div className="max-w-xl">
       <div className="flex items-center gap-4"><ProviderBadge id={providerId} size="lg" /><h1 className="display text-3xl">{title.name}{season > 0 && <span className="mt-1.5 block text-lg text-muted">Season {season}, episode {episode}</span>}</h1></div>
-      {title.source === "sample" ? (
-        <p className="mt-6 text-muted">This is a fictional sample title, so there is nothing to open. For a real one, Nexum would send you to {provider.name}{link.lands === "search" ? " with the title already searched for" : ""}. You can still save progress below to see how tracking works.</p>
-      ) : (
-        <>
-          <p className="mt-6 text-muted">{provider.name} only plays in its own app, so Nexum opened it in a new tab{link.lands === "search" ? " with the title searched for" : link.lands === "app" ? ". Search for the title there" : ""}.</p>
-          <Button variant="glass" className="mt-4" asChild><a href={link.url} target="_blank" rel="noopener noreferrer"><ExternalLink />Open {provider.name} again</a></Button>
-        </>
-      )}
+      <p className="mt-6 text-muted">{provider.name} only plays in its own app, so Nexum opened it in a new tab{link.lands === "search" ? " with the title searched for" : link.lands === "app" ? ". Search for the title there" : ""}.</p>
+      <Button variant="glass" className="mt-4" asChild><a href={link.url} target="_blank" rel="noopener noreferrer"><ExternalLink />Open {provider.name} again</a></Button>
       <section className="mt-9 rounded-2xl border bg-surface/80 p-6 backdrop-blur">
         <h2 className="display text-lg">Where did you stop?</h2>
         <p className="mt-1.5 text-sm text-muted">{provider.name} doesn&apos;t share this, so set it here and Nexum will keep your place.</p>

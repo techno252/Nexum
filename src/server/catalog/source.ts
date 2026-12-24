@@ -8,7 +8,7 @@ export type ListName = "trending" | "popular" | "recent" | "upcoming" | "leaving
  * every method returns titles already normalised, with offers for `region`.
  */
 export interface CatalogSource {
-  id: "tmdb" | "sample" | "open";
+  id: "tmdb" | "open";
   /** What the source can truthfully answer. The UI explains the gaps instead of guessing. */
   features: { leavingDates: boolean; prices: boolean };
   owns(id: string): boolean;

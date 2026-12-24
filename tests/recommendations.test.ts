@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { sampleSource } from "@/server/catalog/sample";
 import { buildTaste, rank, scoreTitle } from "@/server/recommendations/engine";
 import { toSubscription, valueOf } from "@/server/subscriptions";
+import { makeTitle } from "./make-title";
 
-const all = await sampleSource.list("top-rated", "US");
-const find = (name: string) => all.find((t) => t.name === name)!;
+const space = (id: string) => makeTitle({ id, genres: ["Science Fiction"], keywords: ["space"], offers: [{ providerId: "prime-video", type: "subscription" }] });
+const scary = (id: string) => makeTitle({ id, genres: ["Horror"], keywords: ["ghosts"], offers: [{ providerId: "prime-video", type: "subscription" }] });
 
 describe("recommendations", () => {
   it("ranks what the viewer likes above what they dislike", () => {
-    const taste = buildTaste([{ title: find("Salt Meridian"), weight: 3 }, { title: find("Hollowmere"), weight: -3 }], [], "en");
-    expect(scoreTitle(find("Perihelion"), taste, ["prime-video"])).toBeGreaterThan(scoreTitle(find("Moth Season"), taste, ["prime-video"]));
+    const taste = buildTaste([{ title: space("1"), weight: 3 }, { title: scary("2"), weight: -3 }], [], "en");
+    expect(scoreTitle(space("3"), taste, ["prime-video"])).toBeGreaterThan(scoreTitle(scary("4"), taste, ["prime-video"]));
   });
   it("prefers the same title when the viewer can already watch it", () => {
     const taste = buildTaste([], ["Drama"], "en");
-    const t = find("Glass Harvest");
-    expect(scoreTitle(t, taste, ["hulu"])).toBeGreaterThan(scoreTitle(t, taste, []));
+    expect(scoreTitle(space("1"), taste, ["prime-video"])).toBeGreaterThan(scoreTitle(space("1"), taste, []));
   });
   it("still works for someone with no history", () => {
+    const all = [space("1"), scary("2"), space("3")];
     expect(rank(all, buildTaste([], [], "en"), []).length).toBe(all.length);
   });
 });

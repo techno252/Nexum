@@ -55,8 +55,7 @@ export function WatchButton({ title, size = "md", point, providerId, offerType, 
   const look = { size, variant: quiet ? "glass" : "primary", "aria-label": quiet ? `${verb}: ${title.name}` : undefined } as const;
   const text = quiet ? (resume ? "Resume" : "Watch") : verb;
 
-  // Sample titles do not exist on the real service, so there is nothing to open for them.
-  if (inside || title.source === "sample") {
+  if (inside) {
     return <Button {...look} asChild><Link href={href}><Play fill="currentColor" /> {text}</Link></Button>;
   }
   return (

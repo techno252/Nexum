@@ -3,7 +3,7 @@ import { twMerge } from "tailwind-merge";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-/** Small deterministic hash, used wherever sample data or art must look varied but stay stable. */
+/** Small deterministic hash, used wherever art must look varied but stay stable. */
 export function hash(text: string) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);

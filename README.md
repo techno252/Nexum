@@ -37,16 +37,13 @@ npm run desktop:setup
 
 The icon opens Nexum in its own Chromium window (`desktop/`) and runs the database and server while it's open. It signs you in without a password, using the last account you used, or a new one the first time. Profile PINs still apply. Data lives in `NexumDev` in your user folder. After pulling an update, close Nexum and run both commands again.
 
-## Real and sample data
+## Where titles come from
 
-| | Without `TMDB_ACCESS_TOKEN` | With it |
-| --- | --- | --- |
-| Titles, ratings, artwork | Fictional sample library, labelled in the app | TMDB |
-| Availability | Fictional | JustWatch data, through TMDB, refreshed daily |
-| Rental prices, leaving dates | Fictional | Not published by TMDB, so not shown |
-| Blender open movies | Real, and play inside Nexum | Same |
+Every movie and show comes from TMDB, so nothing appears until you add a token. Paste it in the desktop app when it asks, or set `TMDB_ACCESS_TOKEN` in `.env` and restart. Tokens are free for personal use from [your TMDB settings](https://www.themoviedb.org/settings/api); a commercial launch needs an agreement with TMDB.
 
-The sample titles are invented on purpose, so sample availability can't be mistaken for a claim about a real film. TMDB's API is free for non-commercial use; a commercial launch needs an agreement with TMDB.
+- **Availability** is JustWatch data, through TMDB, refreshed daily.
+- **Rental prices and leaving dates** aren't published by TMDB, so Nexum doesn't show them.
+- **The Blender open movies** play inside Nexum. They appear once TMDB is connected.
 
 ## What works with each service
 
@@ -62,7 +59,7 @@ The Services page shows this per provider, generated from each adapter's `capabi
 
 ```
 src/providers/            One adapter per streaming service
-src/server/catalog/       Metadata sources (tmdb, sample, open) behind one interface
+src/server/catalog/       Metadata sources (tmdb, open) behind one interface
 src/server/recommendations/  Taste model, ranking and home page rows
 src/server/               Library, notifications, watch parties, sessions
 src/actions/              Validated server actions for every change
