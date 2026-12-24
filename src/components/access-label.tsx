@@ -28,6 +28,8 @@ export function useAccess(title: Pick<CardTitle, "offers" | "releaseDate" | "you
 export function AccessLabel({ title, className }: { title: CardTitle; className?: string }) {
   const { label, watchable, upcoming, state, best } = useAccess(title);
   // The badge beside this already names the store.
-  const text = (state === "rent" || state === "buy") && best?.price !== undefined && !upcoming ? `${state === "rent" ? "Rent" : "Buy"} ${money(best.price, best.currency)}` : label;
+  const text = (state === "rent" || state === "buy") && best && !upcoming
+    ? best.price !== undefined ? `${state === "rent" ? "Rent" : "Buy"} ${money(best.price, best.currency)}` : `To ${state}`
+    : label;
   return <span className={cn("truncate", watchable && !upcoming ? "text-lit" : "text-faint", className)}>{text}</span>;
 }

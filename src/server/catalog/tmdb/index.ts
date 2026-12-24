@@ -238,7 +238,10 @@ export const tmdbSource: CatalogSource = {
       people: people.slice(0, 6).map((p) => ({
         name: p.name ?? "", image: image(p.profile_path, "w185") ?? undefined, knownFor: p.known_for_department ?? "",
       })),
-      collections: sagas.results.slice(0, 6).map((c) => ({ id: `tmdb-${c.id}`, name: c.name })),
+      // TMDB matches collections very loosely ("dune" finds The Princess Diaries), so check the name.
+      collections: sagas.results
+        .filter((c) => query.toLowerCase().split(/\s+/).every((word) => c.name.toLowerCase().includes(word)))
+        .slice(0, 6).map((c) => ({ id: `tmdb-${c.id}`, name: c.name })),
     };
   },
 

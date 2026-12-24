@@ -16,7 +16,11 @@ const TERMS = { included: "Included", free: "Free", rent: "Rent", buy: "Buy", su
 
 export function ResultRow({ title }: { title: CardTitle }) {
   const { services } = useViewer();
-  const offers = uniqueBy(rankOffers(title.offers, services), (o) => `${o.offer.providerId}:${o.state}`);
+  const ranked = rankOffers(title.offers, services);
+  const isStore = (state: string) => state === "rent" || state === "buy";
+  const sells = (id: string, state: string) => ranked.some((r) => r.offer.providerId === id && r.state === state);
+  // One entry per store: "Rent or buy", at the lowest price.
+  const offers = uniqueBy(ranked, (o) => `${o.offer.providerId}:${isStore(o.state) ? "store" : o.state}`);
   return (
     <article className="flex gap-4 border-b py-5 sm:gap-6">
       <Link href={`/title/${title.id}`} tabIndex={-1} aria-hidden className="w-24 shrink-0 sm:w-28"><Poster art={title.art} name={title.name} /></Link>
@@ -31,7 +35,7 @@ export function ResultRow({ title }: { title: CardTitle }) {
             return (
               <li key={`${offer.providerId}-${state}`} className={cn("flex items-center gap-2 font-medium", lit ? "text-lit" : "text-muted")}>
                 <ProviderBadge id={offer.providerId} lit={lit} />
-                <span>{providerName(offer.providerId)}: {TERMS[state]}{offer.price !== undefined && ` ${money(offer.price, offer.currency)}`}</span>
+                <span>{providerName(offer.providerId)}: {isStore(state) && sells(offer.providerId, "rent") && sells(offer.providerId, "buy") ? "Rent or buy" : TERMS[state]}{offer.price !== undefined && ` ${sells(offer.providerId, "rent") && sells(offer.providerId, "buy") ? "from " : ""}${money(offer.price, offer.currency)}`}</span>
               </li>
             );
           })}

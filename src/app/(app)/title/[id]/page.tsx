@@ -86,7 +86,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
                 {title.cast.slice(0, 8).map((c) => (
                   <li key={c.name + c.role}>
                     <Link href={`/search?q=${encodeURIComponent(c.name)}`} className="group flex items-center gap-3">
-                      {c.image ? <img src={c.image} alt="" loading="lazy" className="size-11 rounded-full object-cover" />
+                      {c.image ? <img src={c.image} alt="" loading="lazy" className="size-11 shrink-0 rounded-full object-cover" />
                         : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white/8 text-sm font-semibold text-muted">{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}
                       <span className="min-w-0 text-sm"><span className="block font-semibold group-hover:underline">{c.name}</span><span className="block truncate text-faint">{c.role}</span></span>
                     </Link>
