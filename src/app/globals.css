@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/*
+ * Nexum's palette is a dark theatre: neutral blacks, off-white type, and one warm colour.
+ * `lit` always means "you can watch this now", and is never used for decoration.
+ */
+@theme {
+  --color-ground: #09090a;
+  --color-surface: #131315;
+  --color-raised: #1d1d20;
+  --color-line: #ffffff17;
+  --color-text: #f4f2ee;
+  --color-muted: #a9a7a2;
+  --color-faint: #85837e;
+  --color-lit: #ffc46b;
+  --color-danger: #ff8a78;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-serif: "Bodoni Moda Variable", Georgia, serif;
+  --radius-card: 10px;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 0.5s var(--ease-out) both;
+  --animate-pop: pop 0.22s var(--ease-out) both;
+  --animate-fade: fade 0.25s ease both;
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.94); } }
+  @keyframes fade { from { opacity: 0; } }
+}
+
+@layer base {
+  * { border-color: var(--color-line); }
+  html { background: var(--color-ground); color-scheme: dark; }
+  body { @apply bg-ground font-sans text-[15px] leading-relaxed text-text antialiased; }
+  button, select, [role="switch"] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+  ::selection { background: #ffc46b55; }
+}
+
+/* Headings use the wide cut of Archivo, like a title card in a widescreen frame. */
+@utility display {
+  font-stretch: 118%;
+  font-weight: 720;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+}
+@utility letter-wide { font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; text-transform: uppercase; }
+@utility letter-tall { font-stretch: 62%; font-weight: 760; letter-spacing: 0.01em; line-height: 0.92; text-transform: uppercase; }
+@utility letter-serif { font-family: var(--font-serif); font-weight: 560; letter-spacing: -0.015em; line-height: 1; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility gutter { padding-inline: clamp(1.1rem, 3.4vw, 3.5rem); }
+@utility glass { background: #17171ab8; backdrop-filter: blur(22px) saturate(1.3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
