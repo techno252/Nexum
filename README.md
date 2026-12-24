@@ -22,6 +22,9 @@ npm run dev
 | `npm test` | Unit tests |
 | `npm run typecheck`, `npm run lint` | Static checks |
 | `npm run db:generate` | Create a migration after editing `src/server/db/schema.ts` |
+| `npm run smoke` | Starts the production build and signs in; needs `npm run build` and the demo account |
+
+GitHub runs all of these on every pull request (`.github/workflows/checks.yml`).
 
 ## Real and sample data
 
