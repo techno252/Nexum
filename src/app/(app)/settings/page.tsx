@@ -7,6 +7,7 @@ import { Avatar } from "@/components/top-bar";
 import { LANGUAGES, MATURITY_LABELS, REGIONS, type GENRES } from "@/lib/genres";
 import { catalogMode } from "@/server/catalog";
 import { db, schema } from "@/server/db";
+import { LOCAL_EMAIL } from "@/server/desktop-sign-in";
 import { requireViewer } from "@/server/viewer";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -47,7 +48,7 @@ export default async function SettingsPage() {
               <p className="mb-5 max-w-xl text-muted">Nexum stores what you watch to resume titles and choose recommendations. It isn&apos;t sent to any streaming service. Playing a film inside Nexum connects you to YouTube.</p>
               <ClearHistory name={profile.name} />
             </Section>
-            <Section title="Account"><p className="mb-6 text-muted">Signed in as {user.email}</p>{passwords.length > 0 && <PasswordForm />}</Section>
+            {user.email !== LOCAL_EMAIL && <Section title="Account"><p className="mb-6 text-muted">Signed in as {user.email}</p>{passwords.length > 0 && <PasswordForm />}</Section>}
           </>
         )}
         <Section title="Where the data comes from">

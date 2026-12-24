@@ -6,8 +6,9 @@ import { eq } from "drizzle-orm";
 import { hash } from "@/lib/utils";
 import { COLORS } from "@/lib/profile-colors";
 import { db, schema } from "./db";
+import { desktopSignIn } from "./desktop-sign-in";
 
-const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NEXUM_DESKTOP_KEY } = process.env;
 
 export const googleEnabled = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
@@ -38,5 +39,6 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  // The key is set only by the desktop app, so the endpoint does not exist on a website.
+  plugins: [...(NEXUM_DESKTOP_KEY ? [desktopSignIn(NEXUM_DESKTOP_KEY)] : []), nextCookies()],
 });
