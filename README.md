@@ -35,7 +35,7 @@ npm install
 npm run desktop:setup
 ```
 
-The icon opens Nexum in its own Chromium window (`desktop/`) and runs the database and server while it's open. Data lives in `NexumDev` in your user folder. After pulling an update, close Nexum and run both commands again.
+The icon opens Nexum in its own Chromium window (`desktop/`) and runs the database and server while it's open. It signs you in without a password, using the last account you used, or a new one the first time. Profile PINs still apply. Data lives in `NexumDev` in your user folder. After pulling an update, close Nexum and run both commands again.
 
 ## Real and sample data
 
