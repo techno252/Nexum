@@ -1,6 +1,7 @@
 import type { Title } from "@/lib/types";
 import appleTv from "./apple-tv";
 import bbcIplayer from "./bbc-iplayer";
+import crave from "./crave";
 import crunchyroll from "./crunchyroll";
 import disneyPlus from "./disney-plus";
 import hulu from "./hulu";
@@ -15,7 +16,7 @@ import type { ProviderAdapter } from "./types";
 
 /** To add a service, write an adapter file and list it here. Nothing else changes. */
 export const PROVIDERS: ProviderAdapter[] = [
-  netflix, primeVideo, disneyPlus, max, appleTv, hulu, paramountPlus, peacock, crunchyroll, youtube, tubi, bbcIplayer,
+  netflix, primeVideo, disneyPlus, max, appleTv, hulu, paramountPlus, peacock, crave, crunchyroll, youtube, tubi, bbcIplayer,
 ];
 
 const byId = new Map(PROVIDERS.map((p) => [p.id, p]));
