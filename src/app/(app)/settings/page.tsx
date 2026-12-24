@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/nav";
+import { ConnectLibrary } from "@/components/connect-library";
 import { ClearHistory, PasswordForm, ProfileDialog } from "@/components/settings-forms";
 import { Avatar } from "@/components/top-bar";
 import { LANGUAGES, MATURITY_LABELS, REGIONS, type GENRES } from "@/lib/genres";
@@ -52,7 +53,7 @@ export default async function SettingsPage() {
         <Section title="Where the data comes from">
           <div className="max-w-xl space-y-3 text-muted">
             {live ? <><p>Titles, artwork and ratings come from TMDB. Streaming availability comes from JustWatch, through TMDB, and refreshes daily.</p><p className="text-sm">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></>
-              : <p>Nexum is using its sample library. Those titles, ratings and services are fictional. To load the real catalogue, set <code className="text-text">TMDB_ACCESS_TOKEN</code> and restart.</p>}
+              : <><p>Nexum is using its sample library. Those titles, ratings and services are fictional.</p><ConnectLibrary /></>}
             <p>The Blender open movies are real films, released under Creative Commons licenses and played from YouTube.</p>
           </div>
         </Section>

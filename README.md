@@ -26,6 +26,17 @@ npm run dev
 
 GitHub runs all of these on every pull request (`.github/workflows/checks.yml`).
 
+## Desktop app
+
+On Windows, this puts a Nexum icon on your desktop. No Docker or PostgreSQL needed:
+
+```bash
+npm install
+npm run desktop:setup
+```
+
+The icon opens Nexum in its own Chromium window (`desktop/`) and runs the database and server while it's open. Data lives in `NexumDev` in your user folder. After pulling an update, close Nexum and run both commands again.
+
 ## Real and sample data
 
 | | Without `TMDB_ACCESS_TOKEN` | With it |
