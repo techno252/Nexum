@@ -27,7 +27,7 @@ export function TopBar({ profile, onlyMine, sample }: { profile: { name: string;
   const [shown, setShown] = useState<boolean | null>(null);
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 md:left-[76px] xl:left-[232px]">
-      <div className="gutter flex h-20 items-center gap-2 sm:gap-3 *:pointer-events-auto">
+      <div className="gutter flex h-20 items-center gap-1.5 sm:gap-3 *:pointer-events-auto">
         <Link href="/" aria-label="Nexum home" className="md:hidden"><Logo compact /></Link>
         {sample && <SampleNotice />}
         <label className="glass ml-auto flex h-10 items-center gap-3 rounded-full border pr-2 pl-3 text-sm font-medium sm:pl-4">

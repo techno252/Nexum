@@ -5,6 +5,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { GENRES, LANGUAGES, REGIONS } from "@/lib/genres";
+import { episodeExists } from "@/lib/resume";
 import type { Title } from "@/lib/types";
 import { getProvider } from "@/providers";
 import { ensureSaved, getTitle } from "@/server/catalog";
@@ -192,7 +193,9 @@ export async function logProgress(input: { titleId: string; season: number; epis
   });
   return act(shape, input, (d, viewer) =>
     withTitle(d.titleId, viewer, async (title) => {
-      const durationSec = Math.round((title.runtime ?? d.minutes) * 60);
+      if (title.seasons.length && !episodeExists(title, d.season, d.episode)) return fail("That episode doesn't exist.");
+      // Episodes vary in length, so a series' typical runtime is only right for films.
+      const durationSec = Math.round((title.kind === "tv" ? d.minutes : title.runtime ?? d.minutes) * 60);
       const result = await saveProgress(viewer.profile.id, title, {
         season: d.season, episode: d.episode, durationSec, positionSec: Math.round((durationSec * d.percent) / 100),
         providerId: d.providerId, source: "manual",

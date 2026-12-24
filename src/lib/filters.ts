@@ -17,9 +17,10 @@ export interface Filters {
   sort: SortKey;
 }
 
-type Params = Record<string, string | string[] | undefined>;
+export type Params = Record<string, string | string[] | undefined>;
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+/** A repeated parameter arrives as an array; the first value wins. */
+export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 const many = (v: string | string[] | undefined) => (one(v)?.split(",") ?? []).filter(Boolean);
 const num = (v: string | string[] | undefined) => {
   const n = Number(one(v));

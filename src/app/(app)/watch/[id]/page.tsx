@@ -7,6 +7,7 @@ import { Handoff } from "@/components/handoff";
 import { Player } from "@/components/player";
 import { accessFor } from "@/lib/access";
 import { isUpcoming, toCard } from "@/lib/card";
+import { episodeExists } from "@/lib/resume";
 import { getProvider } from "@/providers";
 import { getEpisodes, getTitle } from "@/server/catalog";
 import { getTitleProgress } from "@/server/library";
@@ -24,6 +25,7 @@ export default async function WatchPage({ params, searchParams }: { params: Prom
 
   const season = title.kind === "tv" ? Number(query.s) || title.seasons[0]?.number || 1 : 0;
   const episode = title.kind === "tv" ? Number(query.e) || 1 : 0;
+  if (title.seasons.length && !episodeExists(title, season, episode)) redirect(`/title/${id}`);
   const before = (await getTitleProgress(viewer.profile.id, id)).find((p) => p.season === season && p.episode === episode && !p.completed);
   const embed = provider.embed?.(title);
   const back = <Link href={`/title/${id}`} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-text"><ArrowLeft className="size-4" />Back to details</Link>;

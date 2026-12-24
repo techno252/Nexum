@@ -36,4 +36,4 @@ export const daysFromNow = (iso: string, now = new Date()) =>
 
 /** Accepts only paths inside Nexum, so a crafted link cannot redirect people elsewhere. */
 export const safePath = (path: string | null | undefined) =>
-  path && /^\/(?![/\\])[^\\\s]*$/.test(path) && !/^\/(sign-in|sign-up|profiles|onboarding)/.test(path) ? path : "/";
+  typeof path === "string" && /^\/(?![/\\])[^\\\s]*$/.test(path) && !/^\/(sign-in|sign-up|profiles|onboarding)/.test(path) ? path : "/";
