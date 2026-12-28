@@ -18,7 +18,8 @@ export function Hero({ titles }: { titles: CardTitle[] }) {
   return (
     <section aria-label="Featured" className="relative flex min-h-[min(88dvh,860px)] flex-col justify-end overflow-hidden">
       <div key={title.id} className="absolute inset-0 animate-fade">
-        <Backdrop art={title.art} eager className="object-[70%_center]" />
+        {/* A slow push-in, like a camera settling on the shot. Off when reduced motion is on. */}
+        <Backdrop art={title.art} eager className="animate-settle object-[70%_center]" />
         <div className="absolute inset-0 bg-linear-to-r from-ground/85 via-ground/35 to-transparent" />
         <div className="absolute inset-0 bg-linear-to-t from-ground via-ground/25 via-35% to-ground/25" />
       </div>
@@ -39,7 +40,7 @@ export function Hero({ titles }: { titles: CardTitle[] }) {
             {titles.map((t, i) => (
               <li key={t.id}>
                 <button type="button" aria-label={`Feature ${t.name}`} aria-pressed={i === index} onClick={() => setIndex(i)}
-                  className={cn("block aspect-video w-[15vw] max-w-24 overflow-hidden rounded-lg ring-1 transition duration-300", i === index ? "ring-2 ring-text" : "opacity-55 ring-white/15 hover:opacity-100")}>
+                  className={cn("block aspect-video w-[15vw] max-w-24 overflow-hidden rounded-lg shadow-card ring-1 transition-[opacity,translate,box-shadow] duration-300 ease-out-expo", i === index ? "-translate-y-0.5 shadow-lift ring-2 ring-text" : "opacity-55 ring-white/15 hover:-translate-y-0.5 hover:opacity-100 hover:ring-white/35")}>
                   <Backdrop art={t.art} className="object-[70%_center]" />
                 </button>
               </li>

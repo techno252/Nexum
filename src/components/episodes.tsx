@@ -34,7 +34,7 @@ export function Episodes({ title, seasons, season, episodes, states }: {
         <nav aria-label="Seasons" className="no-scrollbar flex gap-1 overflow-x-auto">
           {seasons.map((s) => (
             <Link key={s.number} href={`/title/${title.id}?season=${s.number}`} scroll={false} aria-current={s.number === season ? "true" : undefined}
-              className={cn("flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium transition", s.number === season ? "bg-white/12" : "text-muted hover:bg-white/6")}>{s.name}</Link>
+              className={cn("flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium transition active:scale-[0.96]", s.number === season ? "bg-white/12 shadow-[inset_0_1px_0_#ffffff12]" : "text-muted hover:bg-white/6 hover:text-text")}>{s.name}</Link>
           ))}
         </nav>
       </div>
@@ -49,12 +49,12 @@ export function Episodes({ title, seasons, season, episodes, states }: {
                 <h3 className={cn("font-semibold", state?.completed && "text-muted")}>{e.name}</h3>
                 <p className="text-sm text-faint">{[runtimeLabel(e.runtime), e.airDate && `${aired ? "" : "Airs "}${dateLabel(e.airDate, { month: "short", day: "numeric", year: "numeric" })}`].filter(Boolean).join(" · ")}</p>
                 {e.synopsis && <p className="mt-1.5 line-clamp-2 max-w-3xl text-sm text-muted">{e.synopsis}</p>}
-                {state && !state.completed && state.percent > 0 && <span className="mt-2 block h-1 w-40 rounded-full bg-white/20"><span className="block h-full rounded-full bg-text" style={{ width: `${state.percent}%` }} /></span>}
+                {state && !state.completed && state.percent > 0 && <span className="mt-2 block h-1 w-40 overflow-hidden rounded-full bg-white/20"><span className="block h-full rounded-full bg-text transition-[width] duration-500" style={{ width: `${state.percent}%` }} /></span>}
               </div>
               {aired && <span className="max-sm:hidden"><WatchButton quiet title={title} size="sm" point={{ season: e.season, episode: e.number }} /></span>}
               {aired && (
                 <button type="button" disabled={pending} aria-pressed={Boolean(state?.completed)} aria-label={`Episode ${e.number} watched`} title={state?.completed ? "Mark as not watched" : "Mark as watched"} onClick={() => mark(e, Boolean(state?.completed))}
-                  className={cn("grid size-9 shrink-0 place-items-center rounded-full border transition", state?.completed ? "border-transparent bg-text text-ground" : "text-faint hover:bg-white/10 hover:text-text")}><Check className="size-4" /></button>
+                  className={cn("grid size-9 shrink-0 place-items-center rounded-full border transition active:scale-90", state?.completed ? "border-transparent bg-text text-ground" : "text-faint hover:border-white/20 hover:bg-white/10 hover:text-text")}><Check className={cn("size-4 transition-transform duration-300 ease-spring", state?.completed && "scale-110")} /></button>
               )}
             </li>
           );

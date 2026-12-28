@@ -56,7 +56,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       </PageHeader>
       <div className="gutter space-y-14">
         {subscriptions.length ? (
-          <ul className="overflow-hidden rounded-2xl border">
+          <ul className="overflow-hidden rounded-2xl border shadow-card">
             {subscriptions.map((s) => {
               const provider = getProvider(s.providerId);
               if (!provider) return null;
@@ -65,7 +65,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
               const value = valueOf(s, used?.seconds ?? 0, age.get(s.providerId) ?? 0);
               const renews = s.renewsOn ? daysFromNow(s.renewsOn) : null;
               return (
-                <li key={s.id} className="flex flex-wrap items-center gap-x-5 gap-y-4 border-b bg-surface p-5 last:border-b-0">
+                <li key={s.id} className="flex flex-wrap items-center gap-x-5 gap-y-4 border-b bg-surface p-5 transition-colors duration-300 last:border-b-0 hover:bg-[#18181b]">
                   <ProviderBadge id={s.providerId} size="lg" lit={!ended} />
                   <div className="min-w-0 flex-1 basis-64">
                     <h2 className="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold">{provider.name}{s.plan && <span className="text-sm font-normal text-muted">{s.plan}</span>}</h2>
