@@ -16,7 +16,7 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-14 px-6 py-14">
       <Logo />
-      <h1 className="display text-4xl sm:text-5xl">Who&apos;s watching?</h1>
+      <h1 className="display animate-fade text-4xl sm:text-5xl">Who&apos;s watching?</h1>
       <ProfilePicker next={safePath((await searchParams).next)} profiles={rows.map((p) => ({ id: p.id, name: p.name, color: p.color, locked: Boolean(p.pinHash), isKids: p.isKids }))} />
     </main>
   );
