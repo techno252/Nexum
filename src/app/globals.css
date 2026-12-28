@@ -17,22 +17,63 @@
   --font-sans: "Archivo Variable", system-ui, sans-serif;
   --font-serif: "Bodoni Moda Variable", Georgia, serif;
   --radius-card: 10px;
+
+  /* Motion: one curve for things arriving, a longer one for big surfaces, a little overshoot for things you press. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out);
+
+  /* Depth: a hairline of light on top, a soft shadow below, as if lit from above the screen. */
+  --shadow-card: inset 0 1px 0 #ffffff0d, 0 10px 30px -12px #000c;
+  --shadow-lift: inset 0 1px 0 #ffffff14, 0 24px 48px -16px #000e, 0 8px 16px -8px #0009;
+  --shadow-float: inset 0 1px 0 #ffffff12, 0 30px 80px -10px #000d, 0 12px 24px -12px #000a;
+
   --animate-rise: rise 0.5s var(--ease-out) both;
   --animate-pop: pop 0.22s var(--ease-out) both;
   --animate-fade: fade 0.25s ease both;
+  /* `backwards`, not `both`, so nothing stays transformed once a page has arrived. */
+  --animate-enter: enter 0.42s var(--ease-out-expo) backwards;
+  --animate-settle: settle 9s var(--ease-out) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-drift: drift 70s ease-in-out infinite alternate;
+  --animate-pop-out: pop-out 0.16s ease-in both;
+  --animate-fade-out: fade-out 0.18s ease-in both;
+  --animate-sheet-in: sheet-in 0.42s var(--ease-out-expo) both;
+  --animate-sheet-out: sheet-out 0.22s ease-in both;
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
   @keyframes pop { from { opacity: 0; transform: scale(0.94); } }
   @keyframes fade { from { opacity: 0; } }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes settle { from { transform: scale(1.06); } }
+  @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  @keyframes drift { from { transform: translateY(-4%); } to { transform: translateY(4%); } }
+  @keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
 }
 
 @layer base {
   * { border-color: var(--color-line); }
-  html { background: var(--color-ground); color-scheme: dark; }
-  body { @apply bg-ground font-sans text-[15px] leading-relaxed text-text antialiased; }
+  html {
+    background: var(--color-ground);
+    color-scheme: dark;
+    scrollbar-color: #ffffff2e transparent;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ground font-sans text-[15px] leading-relaxed text-text antialiased;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "calt";
+  }
   button, select, [role="switch"] { cursor: pointer; }
   button:disabled { cursor: default; }
   h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
   ::selection { background: #ffc46b55; }
 }
@@ -49,8 +90,15 @@
 @utility letter-serif { font-family: var(--font-serif); font-weight: 560; letter-spacing: -0.015em; line-height: 1; }
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 @utility gutter { padding-inline: clamp(1.1rem, 3.4vw, 3.5rem); }
+/* Lets a snapping carousel stop where the page's gutter starts. */
+@utility scroll-gutter { scroll-padding-inline: clamp(1.1rem, 3.4vw, 3.5rem); }
 @utility glass { background: #17171ab8; backdrop-filter: blur(22px) saturate(1.3); }
+/* A placeholder block that shimmers while content loads. */
+@utility skeleton {
+  background: linear-gradient(100deg, #ffffff0a 30%, #ffffff16 50%, #ffffff0a 70%) 0 0 / 240% 100%;
+  animation: var(--animate-shimmer);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
