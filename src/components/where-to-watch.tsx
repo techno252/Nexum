@@ -28,14 +28,14 @@ export function WhereToWatch({ title, showsLeaving }: { title: CardTitle; showsL
           {isUpcoming(title) ? `Releases ${dateLabel(title.releaseDate!, { month: "long", day: "numeric", year: "numeric" })}.` : "None of the services Nexum supports has this in your region right now."} Add it to your watchlist and Nexum will tell you when it reaches a service you have.
         </p>
       )}
-      <ul className="overflow-hidden rounded-2xl border">
+      <ul className="overflow-hidden rounded-2xl border shadow-card">
         {ranked.map(({ offer, state }, i) => {
           const provider = getProvider(offer.providerId)!;
           const lit = state === "included" || state === "free";
           const left = offer.leavesOn ? daysFromNow(offer.leavesOn) : null;
           const inside = canPlayInside(title, offer.providerId);
           return (
-            <li key={`${offer.providerId}-${offer.type}`} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-surface p-4 last:border-b-0 sm:px-5">
+            <li key={`${offer.providerId}-${offer.type}`} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-surface p-4 transition-colors duration-300 last:border-b-0 hover:bg-[#18181b] sm:px-5">
               <ProviderBadge id={offer.providerId} lit={lit} size="md" />
               <div className="min-w-0 flex-1 basis-52">
                 <p className="flex flex-wrap items-center gap-x-2.5 font-semibold">

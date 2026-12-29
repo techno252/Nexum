@@ -86,7 +86,7 @@ export function PreviewLayer({ children }: { children: React.ReactNode }) {
       {open && createPortal(
         <div
           style={{ left: open.left, top: open.top, width: WIDTH }}
-          className="fixed z-40 animate-pop overflow-hidden rounded-2xl border bg-raised shadow-[0_30px_80px_#000c]"
+          className="fixed z-40 animate-pop overflow-hidden rounded-2xl border border-white/12 bg-raised shadow-float"
           onMouseEnter={() => clearTimeout(timer.current)} onMouseLeave={hide}
           onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(null); }}
         >
@@ -127,15 +127,17 @@ export function TitleCard({ title, className, eager }: { title: CardTitle; class
   return (
     <article className={cn("group relative", className)} onMouseLeave={hide}
       onMouseEnter={(e) => show(title, e.currentTarget.getBoundingClientRect())}>
-      <Link href={`/title/${title.id}`} onClick={hide} className="block">
-        <Poster art={title.art} name={title.name} eager={eager} className={cn("ring-1 ring-white/6 transition duration-300 ease-out group-hover:ring-white/25", seen && "opacity-55")} />
-        <h3 className="mt-3 truncate text-[15px] leading-snug font-semibold">{title.name}</h3>
+      <Link href={`/title/${title.id}`} onClick={hide} className="block rounded-card focus-visible:outline-offset-4">
+        {/* Lifts toward the viewer on hover and dips slightly when pressed, like picking up a card. */}
+        <Poster art={title.art} name={title.name} eager={eager}
+          className={cn("shadow-card ring-1 ring-white/6 transition-[translate,scale,box-shadow,opacity] duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-lift group-hover:ring-white/25 group-active:scale-[0.98] group-active:duration-100", seen && "opacity-55 group-hover:opacity-80")} />
+        <h3 className="mt-3 truncate text-[15px] leading-snug font-semibold transition-colors group-hover:text-white">{title.name}</h3>
         <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
           <span>{title.year ?? "TBA"}</span><Rating value={title.rating} />{seen && <span>Watched</span>}
         </p>
       </Link>
       <p className="mt-1.5 flex min-w-0 items-center gap-2 text-[13px] font-medium"><ServiceBadges title={title} max={2} /><AccessLabel title={title} /></p>
-      <div className="absolute top-2 right-2 transition focus-within:opacity-100 group-hover:opacity-100 sm:opacity-0"><SaveButton title={title} size="icon-sm" /></div>
+      <div className="absolute top-2 right-2 transition duration-300 ease-out-expo focus-within:translate-y-0 focus-within:opacity-100 group-hover:-translate-y-1 group-hover:opacity-100 sm:translate-y-0.5 sm:opacity-0"><SaveButton title={title} size="icon-sm" /></div>
     </article>
   );
 }

@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardTitle } from "@/lib/card";
+import { cn } from "@/lib/utils";
 import { TitleCard } from "./title-card";
 
 /** A horizontal carousel for any cards. */
@@ -19,7 +20,8 @@ export function Rail({ title, note, action, children }: { title: string; note?: 
     return () => observer.disconnect();
   }, [measure]);
   const move = (by: number) => track.current?.scrollBy({ left: by * track.current.clientWidth * 0.85, behavior: "smooth" });
-  const arrow = "grid size-9 place-items-center rounded-full border text-muted transition hover:bg-white/10 hover:text-text disabled:opacity-25 disabled:hover:bg-transparent";
+  const arrow = "grid size-9 place-items-center rounded-full border text-muted transition hover:border-white/20 hover:bg-white/10 hover:text-text active:scale-90 disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-transparent";
+  const fade = "pointer-events-none absolute inset-y-0 z-10 w-[clamp(1.1rem,3.4vw,3.5rem)] from-ground to-transparent transition-opacity duration-300";
 
   return (
     <section aria-label={title}>
@@ -38,7 +40,12 @@ export function Rail({ title, note, action, children }: { title: string; note?: 
           )}
         </div>
       </div>
-      <div ref={track} onScroll={measure} className="gutter no-scrollbar flex gap-4 overflow-x-auto overscroll-x-contain pt-1 sm:gap-5">{children}</div>
+      <div className="relative">
+        {/* The edges soften while there's more to scroll to, so cards never end in a hard cut. */}
+        <span aria-hidden className={cn(fade, "left-0 bg-linear-to-r", edges.start ? "opacity-0" : "opacity-100")} />
+        <span aria-hidden className={cn(fade, "right-0 bg-linear-to-l", edges.end ? "opacity-0" : "opacity-100")} />
+        <div ref={track} onScroll={measure} className="gutter scroll-gutter no-scrollbar flex snap-x snap-proximity gap-4 overflow-x-auto overscroll-x-contain pt-2 pb-4 sm:gap-5 *:snap-start">{children}</div>
+      </div>
     </section>
   );
 }

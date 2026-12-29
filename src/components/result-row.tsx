@@ -23,9 +23,9 @@ export function ResultRow({ title }: { title: CardTitle }) {
   const offers = uniqueBy(ranked, (o) => `${o.offer.providerId}:${isStore(o.state) ? "store" : o.state}`);
   return (
     <article className="flex gap-4 border-b py-5 sm:gap-6">
-      <Link href={`/title/${title.id}`} tabIndex={-1} aria-hidden className="w-24 shrink-0 sm:w-28"><Poster art={title.art} name={title.name} /></Link>
+      <Link href={`/title/${title.id}`} tabIndex={-1} aria-hidden className="group w-24 shrink-0 sm:w-28"><Poster art={title.art} name={title.name} className="shadow-card ring-1 ring-white/6 transition-[translate,box-shadow] duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:shadow-lift group-hover:ring-white/20" /></Link>
       <div className="min-w-0 flex-1">
-        <h3 className="display text-lg sm:text-xl"><Link href={`/title/${title.id}`} className="hover:underline">{title.name}</Link></h3>
+        <h3 className="display text-lg sm:text-xl"><Link href={`/title/${title.id}`} className="decoration-white/40 underline-offset-4 hover:underline">{title.name}</Link></h3>
         <MetaLine title={title} className="mt-1.5" />
         <p className="mt-0.5 text-sm text-faint">{title.genres.join(", ")}</p>
         <p className="mt-2 line-clamp-2 max-w-2xl text-sm text-muted">{title.synopsis}</p>

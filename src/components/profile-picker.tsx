@@ -21,10 +21,10 @@ export function ProfilePicker({ profiles, next }: { profiles: Choice[]; next: st
   return (
     <>
       <ul className="flex flex-wrap justify-center gap-8 sm:gap-11">
-        {profiles.map((p) => (
-          <li key={p.id}>
+        {profiles.map((p, i) => (
+          <li key={p.id} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
             <button type="button" disabled={pending} onClick={() => { setError(null); if (p.locked) setAsking(p); else choose(p.id); }} className="group flex w-28 flex-col items-center gap-4 text-muted transition hover:text-text sm:w-32">
-              <Avatar name={p.name} color={p.color} className="size-28 text-4xl ring-text transition group-hover:scale-105 group-hover:ring-2 sm:size-32" />
+              <Avatar name={p.name} color={p.color} className="size-28 text-4xl shadow-lift ring-text ring-offset-4 ring-offset-ground transition duration-300 ease-out-expo group-hover:scale-105 group-hover:ring-2 group-active:scale-100 group-active:duration-100 sm:size-32" />
               <span className="flex max-w-full items-center gap-1.5 text-lg font-medium"><span className="truncate">{p.name}</span>{p.locked && <Lock className="size-4 shrink-0" aria-label="PIN required" />}</span>
               {p.isKids && <span className="-mt-3 text-sm text-faint">Kids</span>}
             </button>

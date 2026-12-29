@@ -44,8 +44,10 @@ export function Sidebar() {
   const link = ([href, label, Icon]: Item) => (
     <li key={href}>
       <Link href={href} title={label} aria-current={active(href) ? "page" : undefined}
-        className={cn("flex h-11 items-center gap-3.5 rounded-xl px-3 text-[15px] font-medium transition max-xl:justify-center", active(href) ? "bg-white/10 text-text" : "text-muted hover:bg-white/6 hover:text-text")}>
-        <Icon className="size-[21px] shrink-0" strokeWidth={active(href) ? 2.4 : 1.9} />
+        className={cn("group relative flex h-11 items-center gap-3.5 rounded-xl px-3 text-[15px] font-medium transition active:scale-[0.97] max-xl:justify-center", active(href) ? "bg-white/10 text-text shadow-[inset_0_1px_0_#ffffff0f]" : "text-muted hover:bg-white/6 hover:text-text")}>
+        {/* A short bar marks where you are, in the page's text colour (`lit` stays for "watch now"). */}
+        <span aria-hidden className={cn("absolute top-1/2 -left-3 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-text transition-[opacity,scale] duration-300 ease-out-expo", active(href) ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0")} />
+        <Icon className="size-[21px] shrink-0 transition-transform duration-300 ease-spring group-hover:scale-110" strokeWidth={active(href) ? 2.4 : 1.9} />
         <span className="max-xl:sr-only">{label}</span>
       </Link>
     </li>
@@ -62,12 +64,13 @@ export function Sidebar() {
 export function MobileNav() {
   const active = useActive();
   const [open, setOpen] = useState(false);
-  const item = "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition";
+  const item = "relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition active:scale-95";
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 flex border-t pb-[env(safe-area-inset-bottom)] md:hidden">
       {MAIN.slice(0, 4).map(([href, label, Icon]) => (
         <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={cn(item, active(href) ? "text-text" : "text-faint")}>
-          <Icon className="size-[22px]" />{label.replace("My ", "")}
+          <span aria-hidden className={cn("absolute top-0 h-0.5 w-8 rounded-b-full bg-text transition-[opacity,scale] duration-300 ease-out-expo", active(href) ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0")} />
+          <Icon className="size-[22px]" strokeWidth={active(href) ? 2.3 : 1.9} />{label.replace("My ", "")}
         </Link>
       ))}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -75,7 +78,7 @@ export function MobileNav() {
         <DialogContent title="More">
           <ul className="-mx-2">
             {[...MAIN.slice(4), ...MORE].map(([href, label, Icon]) => (
-              <li key={href}><Link href={href} onClick={() => setOpen(false)} className="flex h-13 items-center gap-4 rounded-xl px-3 text-base font-medium hover:bg-white/8"><Icon className="size-5 text-muted" />{label}</Link></li>
+              <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={active(href) ? "page" : undefined} className={cn("flex h-13 items-center gap-4 rounded-xl px-3 text-base font-medium transition hover:bg-white/8 active:scale-[0.98]", active(href) && "bg-white/8")}><Icon className="size-5 text-muted" />{label}</Link></li>
             ))}
           </ul>
         </DialogContent>
@@ -85,8 +88,10 @@ export function MobileNav() {
 }
 
 export const EmptyState = ({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) => (
-  <div className="mx-auto max-w-md py-20 text-center">
-    <Clapperboard aria-hidden className="mx-auto mb-5 size-9 text-faint" strokeWidth={1.4} />
+  <div className="mx-auto max-w-md animate-rise py-20 text-center">
+    <span aria-hidden className="mx-auto mb-6 grid size-16 place-items-center rounded-2xl border bg-linear-to-b from-white/8 to-white/2 shadow-card">
+      <Clapperboard className="size-7 text-muted" strokeWidth={1.5} />
+    </span>
     <h2 className="display text-xl">{title}</h2>
     <p className="mt-3 text-muted">{children}</p>
     {action && <div className="mt-6 flex justify-center gap-3">{action}</div>}

@@ -15,7 +15,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
-        <Toaster theme="dark" position="bottom-center" toastOptions={{ style: { background: "#1d1d20", border: "1px solid #ffffff17", color: "#f4f2ee" } }} />
+        <Toaster theme="dark" position="bottom-center" offset={24} mobileOffset={{ bottom: 88 }}
+          toastOptions={{ style: { background: "#1d1d20e6", border: "1px solid #ffffff1f", color: "#f4f2ee", borderRadius: 16, backdropFilter: "blur(20px) saturate(1.3)", boxShadow: "inset 0 1px 0 #ffffff12, 0 20px 50px -12px #000d" } }} />
       </body>
     </html>
   );

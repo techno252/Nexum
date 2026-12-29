@@ -8,9 +8,11 @@ import { Episodes } from "@/components/episodes";
 import { ListPicker } from "@/components/list-picker";
 import { PartyButton } from "@/components/party-button";
 import { TitleRail } from "@/components/rail";
+import { EpisodesSkeleton, RailSkeleton } from "@/components/skeletons";
 import { MetaLine, ServiceBadges } from "@/components/title-card";
 import { RateButtons, SaveButton, WatchButton, WatchedButton } from "@/components/title-actions";
 import { TrailerButton } from "@/components/trailer-button";
+import { FadeImage } from "@/components/ui/fade-image";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { toCard } from "@/lib/card";
 import { LANGUAGES } from "@/lib/genres";
@@ -50,12 +52,12 @@ export default async function TitlePage({ params, searchParams }: Props) {
     <article>
       <div className="relative">
         <div className="absolute inset-x-0 top-0 h-[min(82dvh,780px)] overflow-hidden">
-          <Backdrop art={title.art} eager className="object-[70%_center]" />
+          <Backdrop art={title.art} eager className="animate-settle object-[70%_center]" />
           <div className="absolute inset-0 bg-linear-to-r from-ground/90 via-ground/40 to-transparent" />
           <div className="absolute inset-0 bg-linear-to-t from-ground via-ground/45 via-40% to-ground/20" />
         </div>
         <div className="gutter relative flex items-end gap-9 pt-[min(34dvh,300px)]">
-          <Poster art={title.art} name={title.name} eager className="hidden w-60 shrink-0 shadow-[0_30px_80px_#000b] ring-1 ring-white/10 lg:block" />
+          <Poster art={title.art} name={title.name} eager className="hidden w-60 shrink-0 animate-rise shadow-float ring-1 ring-white/10 lg:block" />
           <div className="min-w-0 max-w-3xl animate-rise">
             <h1 className="display text-[clamp(2.2rem,4.6vw,4.2rem)]">{title.name}</h1>
             <MetaLine title={card} className="mt-4 text-[15px]" />
@@ -86,7 +88,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
                 {title.cast.slice(0, 8).map((c) => (
                   <li key={c.name + c.role}>
                     <Link href={`/search?q=${encodeURIComponent(c.name)}`} className="group flex items-center gap-3">
-                      {c.image ? <img src={c.image} alt="" loading="lazy" className="size-11 shrink-0 rounded-full object-cover" />
+                      {c.image ? <FadeImage src={c.image} loading="lazy" className="size-11 shrink-0 rounded-full bg-white/8 object-cover ring-1 ring-white/10 transition group-hover:ring-white/35" />
                         : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white/8 text-sm font-semibold text-muted">{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}
                       <span className="min-w-0 text-sm"><span className="block font-semibold group-hover:underline">{c.name}</span><span className="block truncate text-faint">{c.role}</span></span>
                     </Link>
@@ -103,12 +105,12 @@ export default async function TitlePage({ params, searchParams }: Props) {
 
       {seasonNumber !== undefined && (
         <div className="gutter relative mt-14">
-          <Suspense key={seasonNumber} fallback={<p className="text-muted">Loading episodes…</p>}>
+          <Suspense key={seasonNumber} fallback={<EpisodesSkeleton />}>
             <SeasonEpisodes title={title} season={seasonNumber} progress={progress} />
           </Suspense>
         </div>
       )}
-      <div className="relative mt-16"><Suspense><Similar title={title} viewer={viewer} /></Suspense></div>
+      <div className="relative mt-16"><Suspense fallback={<RailSkeleton />}><Similar title={title} viewer={viewer} /></Suspense></div>
     </article>
   );
 }

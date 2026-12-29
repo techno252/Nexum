@@ -27,13 +27,15 @@ export function SearchBox() {
     start(() => router.replace(`/search?${next}`, { scroll: false }));
   };
   return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); go(text); }} className="relative">
-      {pending ? <LoaderCircle className="absolute top-1/2 left-0 size-7 -translate-y-1/2 animate-spin text-faint" /> : <Search className="absolute top-1/2 left-0 size-7 -translate-y-1/2 text-faint" />}
+    <form role="search" onSubmit={(e) => { e.preventDefault(); go(text); }} className="group relative">
+      {pending ? <LoaderCircle className="absolute top-1/2 left-0 size-7 -translate-y-1/2 animate-spin text-faint" /> : <Search className="absolute top-1/2 left-0 size-7 -translate-y-1/2 text-faint transition-colors group-focus-within:text-muted" />}
       <input
         autoFocus type="search" name="q" autoComplete="off" aria-label="Search every service" placeholder="Title, person, genre or franchise" value={text}
         onChange={(e) => { setText(e.target.value); clearTimeout(timer.current); const v = e.target.value; timer.current = setTimeout(() => go(v), 280); }}
-        className="display h-20 w-full border-b bg-transparent pl-12 text-2xl transition-colors outline-none placeholder:text-faint/70 focus:border-text/50 sm:text-4xl [&::-webkit-search-cancel-button]:hidden"
+        className="peer display h-20 w-full border-b bg-transparent pl-12 text-2xl transition-colors outline-none placeholder:text-faint/70 sm:text-4xl [&::-webkit-search-cancel-button]:hidden"
       />
+      {/* The underline draws out from the left when the box is focused. */}
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-text/70 transition-transform duration-500 ease-out-expo peer-focus:scale-x-100" />
     </form>
   );
 }

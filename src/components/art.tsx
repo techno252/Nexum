@@ -1,6 +1,7 @@
 import { Film } from "lucide-react";
 import type { Artwork } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { FadeImage } from "./ui/fade-image";
 
 /** Largest size, and the width of an average character as a fraction of the font size. */
 const LETTER = {
@@ -15,11 +16,17 @@ function letterSize(name: string, { max, char }: { max: number; char: number }) 
   return Math.min(max * (name.length > 24 ? 0.78 : 1), 86 / (longest * char));
 }
 
+/** Pictures above the fold paint at once; the rest fade in as they arrive. */
+const Picture = ({ src, eager, className }: { src: string; eager?: boolean; className?: string }) =>
+  eager
+    ? <img src={src} alt="" loading="eager" decoding="async" className={className} />
+    : <FadeImage src={src} loading="lazy" decoding="async" className={className} />;
+
 export function Poster({ art, name, className, eager }: { art: Artwork; name: string; className?: string; eager?: boolean }) {
   return (
     <div className={cn("@container relative aspect-2/3 overflow-hidden rounded-card bg-raised", className)}>
       {art.poster ? (
-        <img src={art.poster} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="size-full object-cover" />
+        <Picture src={art.poster} eager={eager} className="size-full object-cover" />
       ) : (
         <span className="absolute inset-0 grid place-items-center bg-linear-to-b from-white/5 to-transparent text-faint"><Film className="size-8" /></span>
       )}
@@ -39,7 +46,7 @@ export function Poster({ art, name, className, eager }: { art: Artwork; name: st
 export const Backdrop = ({ art, className, eager }: { art: Artwork; className?: string; eager?: boolean }) => {
   const src = art.backdrop ?? art.poster;
   return src ? (
-    <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={cn("size-full object-cover", className)} />
+    <Picture src={src} eager={eager} className={cn("size-full object-cover", className)} />
   ) : (
     <div className={cn("size-full", className)} style={{ background: `linear-gradient(160deg, ${art.tint}, #09090a)` }} />
   );
